@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite Premier League — Season 4</title>
+  
+  <!-- React & Babel -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #070b19;
+      --bg-card: rgba(15, 23, 53, 0.75);
+      --bg-card-hover: rgba(22, 34, 77, 0.85);
+      --border-color: rgba(229, 184, 66, 0.15);
+      --border-color-glow: rgba(229, 184, 66, 0.4);
+      --gold: #d4af37;
+      --gold-light: #f0d878;
+      --blue: #00e1ff;
+      --danger: #ff4d4d;
+      --success: #10b981;
+      --text-primary: #ffffff;
+      --text-secondary: #8fa3d6;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body { 
+      background: var(--bg-dark); 
+      background-image: radial-gradient(circle at 50% 0%, #152458 0%, #070b19 75%);
+      font-family: 'Inter', sans-serif; 
+      color: var(--text-primary); 
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-title {
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar { 
+      width: 6px; 
+      height: 6px;
+    } 
+    ::-webkit-scrollbar-track { 
+      background: var(--bg-dark); 
+    }
+    ::-webkit-scrollbar-thumb { 
+      background: var(--gold); 
+      border-radius: 6px; 
+    }
+    ::-webkit-scrollbar-thumb:hover { 
+      background: var(--gold-light); 
+    }
+
+    /* CSS Animations */
+    @keyframes pulse-red {
+      0% { transform: scale(1); filter: drop-shadow(0 0 2px var(--danger)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 12px var(--danger)); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 2px var(--danger)); }
+    }
+    .pulse-timer {
+      animation: pulse-red 1s infinite;
+    }
+
+    @keyframes pulse-glow {
+      0% { box-shadow: 0 0 5px rgba(0, 225, 255, 0.2); }
+      50% { box-shadow: 0 0 20px rgba(0, 225, 255, 0.6); }
+      100% { box-shadow: 0 0 5px rgba(0, 225, 255, 0.2); }
+    }
+    .live-badge {
+      animation: pulse-glow 1.5s infinite;
+    }
+
+    @keyframes slide-in {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide {
+      animation: slide-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* Player Card dramatic entrance */
+    @keyframes player-entrance {
+      0% { transform: scale(0.3) rotate(-8deg); opacity: 0; filter: blur(8px); }
+      50% { transform: scale(1.08) rotate(2deg); opacity: 0.9; filter: blur(0); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0); }
+    }
+    .player-entrance {
+      animation: player-entrance 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Bid flash - lights up the bidding card */
+    @keyframes bid-flash {
+      0% { background: rgba(212, 175, 55, 0.6); box-shadow: 0 0 40px rgba(212, 175, 55, 0.8); }
+      100% { background: transparent; box-shadow: none; }
+    }
+    .bid-flash {
+      animation: bid-flash 0.5s ease-out;
+    }
+
+    /* Sold stamp animation */
+    @keyframes sold-stamp {
+      0% { transform: scale(4) rotate(-25deg); opacity: 0; }
+      60% { transform: scale(1) rotate(-12deg); opacity: 1; }
+      80% { transform: scale(1.1) rotate(-12deg); }
+      100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+    }
+    .sold-stamp {
+      animation: sold-stamp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Unsold stamp animation */
+    @keyframes unsold-stamp {
+      0% { transform: scale(4) rotate(8deg); opacity: 0; }
+      60% { transform: scale(1) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(4deg); opacity: 0.9; }
+    }
+    .unsold-stamp {
+      animation: unsold-stamp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Price pop animation when bid goes up */
+    @keyframes price-pop {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.25); color: #fff; }
+      100% { transform: scale(1); }
+    }
+    .price-pop {
+      animation: price-pop 0.35s ease-out;
+    }
+
+    /* Floating background particles */
+    @keyframes float-particle {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+    .bg-particles {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-particles span {
+      position: absolute;
+      display: block;
+      width: 6px;
+      height: 6px;
+      background: rgba(212, 175, 55, 0.12);
+      border-radius: 50%;
+      animation: float-particle linear infinite;
+    }
+
+    /* Bounce for loading */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    /* Gentle glow behind leading team card */
+    @keyframes leading-glow {
+      0% { box-shadow: 0 0 8px rgba(212,175,55,0.3); }
+      50% { box-shadow: 0 0 24px rgba(212,175,55,0.6); }
+      100% { box-shadow: 0 0 8px rgba(212,175,55,0.3); }
+    }
+    .leading-glow {
+      animation: leading-glow 2s ease-in-out infinite;
+    }
+
+    /* Shimmer effect for "NOW BIDDING" text */
+    @keyframes shimmer {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .shimmer-text {
+      background: linear-gradient(90deg, var(--gold), var(--gold-light), #fff, var(--gold-light), var(--gold));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s linear infinite;
+    }
+
+    /* Glassmorphism Styles */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: var(--border-color-glow);
+    }
+
+    /* Buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #070b19;
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+    }
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+    .btn-gold:disabled {
+      background: #4a5568;
+      color: #a0aec0;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-blue {
+      background: linear-gradient(135deg, #1b387c, #10214e);
+      color: var(--blue);
+      font-weight: 700;
+      font-family: 'Outfit', sans-serif;
+      border: 1px solid rgba(0, 225, 255, 0.3);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-blue:hover {
+      border-color: var(--blue);
+      box-shadow: 0 4px 15px rgba(0, 225, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    /* Form Fields */
+    .input-field {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: rgba(5, 11, 31, 0.8);
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Custom Responsive Grid */
+    .responsive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+// ─── FIREBASE CONFIG ───
+const firebaseConfig = {
+  apiKey: "AIzaSyAkk8rs1R5OrhG-sgMRt0y5f59BpRBWNJ0",
+  authDomain: "elitepremierleague-8c3d6.firebaseapp.com",
+  databaseURL: "https://elitepremierleague-8c3d6-default-rtdb.firebaseio.com",
+  projectId: "elitepremierleague-8c3d6",
+  storageBucket: "elitepremierleague-8c3d6.firebasestorage.app",
+  messagingSenderId: "583080075762",
+  appId: "1:583080075762:web:cc9a75e66a7143d9950b6b",
+  measurementId: "G-YVF3EK5ZLW"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const REF = "epl_auction_v1";
+
+const AUCTIONEER_PIN = "EPL2025";
+
+// ─── DEFAULT CONFIGURATION & SCHEDULE ───
+const defaultState = {
+  stage: "setup", // setup, auction, round2gate, summary
+  budget: 10000,
+  increment: 100,
+  basePrice: 500,
+  budgetLocked: false,
+  teams: [
+    { id: 1, name: "Team Pratik", symbol: "🦁", captain: "Pratik", pin: "111", tokens: 10000, players: [] },
+    { id: 2, name: "Team Yash", symbol: "🐯", captain: "Yash", pin: "222", tokens: 10000, players: [] },
+    { id: 3, name: "Team Meshv", symbol: "🐺", captain: "Meshv", pin: "333", tokens: 10000, players: [] },
+    { id: 4, name: "Team Bhagya", symbol: "🦅", captain: "Bhagya", pin: "444", tokens: 10000, players: [] },
+    { id: 5, name: "Team Krish", symbol: "🐉", captain: "Krish", pin: "555", tokens: 10000, players: [] },
+  ],
+  playerPool: [],
+  pendingPlayers: [],
+  round2Pool: [],
+  soldHistory: [],
+  currentIdx: 0,
+  currentRound: 1,
+  currentPrice: 0,
+  currentBidderId: null,
+  deadlineTs: null,
+  timerPaused: false,
+  timerLeftMs: null,
+  lastEventId: 0,
+  lastEventText: "",
+  matches: [
+    { id: 1, team1Id: 1, team2Id: 2, date: "Saturday", time: "06:00 AM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+    { id: 2, team1Id: 3, team2Id: 4, date: "Saturday", time: "08:00 AM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+    { id: 3, team1Id: 5, team2Id: 1, date: "Saturday", time: "10:00 AM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+    { id: 4, team1Id: 2, team2Id: 3, date: "Saturday", time: "12:00 PM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+    { id: 5, team1Id: 4, team2Id: 5, date: "Saturday", time: "02:00 PM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+    { id: 6, team1Id: 1, team2Id: 3, date: "Saturday", time: "04:00 PM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+    { id: 7, team1Id: 2, team2Id: 4, date: "Sunday", time: "06:00 AM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+    { id: 8, team1Id: 5, team2Id: 3, date: "Sunday", time: "08:00 AM", status: "scheduled", runs1: 0, wickets1: 0, overs1: 0, runs2: 0, wickets2: 0, overs2: 0, resultText: "" },
+  ]
+};
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+// ─── FIREBASE HELPERS ───
+function saveState(st) {
+  try { db.ref(REF).set(st); } catch(e) { console.error("Save error", e); }
+}
+function listenState(cb) {
+  db.ref(REF).on("value", snap => {
+    try {
+      const val = snap.val();
+      if (val) {
+        // Upgrade database model automatically if matches are missing
+        if (!val.matches || !val.teams || val.teams[0].name === "Team Alpha") {
+          const upgraded = { ...clone(defaultState), ...val };
+          upgraded.teams = defaultState.teams;
+          upgraded.matches = defaultState.matches;
+          saveState(upgraded);
+          cb(upgraded);
+        } else {
+          cb(val);
+        }
+      } else {
+        const d = clone(defaultState);
+        saveState(d);
+        cb(d);
+      }
+    } catch(e) { console.error("Listen error", e); }
+  }, err => console.error("DB error:", err));
+}
+function offState() { try { db.ref(REF).off(); } catch(e){} }
+async function getState() {
+  try {
+    const snap = await db.ref(REF).get();
+    return snap.val() || clone(defaultState);
+  } catch(e) { console.error("Get error", e); return clone(defaultState); }
+}
+
+// ─── AUDIO SYNTHESIZER ───
+const AudioSynth = {
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  },
+  playBid() {
+    this.init();
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(587.33, this.ctx.currentTime); // D5
+    osc.frequency.exponentialRampToValueAtTime(880, this.ctx.currentTime + 0.08); // A5
+    gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.12);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.12);
+  },
+  playHammer() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    
+    // Gavel Hit 1
+    const osc1 = this.ctx.createOscillator();
+    const gain1 = this.ctx.createGain();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(160, now);
+    osc1.frequency.exponentialRampToValueAtTime(30, now + 0.08);
+    gain1.gain.setValueAtTime(0.25, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc1.connect(gain1);
+    gain1.connect(this.ctx.destination);
+    osc1.start();
+    osc1.stop(now + 0.1);
+
+    // Gavel Hit 2 (reverb effect)
+    const osc2 = this.ctx.createOscillator();
+    const gain2 = this.ctx.createGain();
+    osc2.type = "triangle";
+    osc2.frequency.setValueAtTime(130, now + 0.12);
+    osc2.frequency.exponentialRampToValueAtTime(20, now + 0.24);
+    gain2.gain.setValueAtTime(0.3, now + 0.12);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    osc2.connect(gain2);
+    gain2.connect(this.ctx.destination);
+    osc2.start(now + 0.12);
+    osc2.stop(now + 0.26);
+  },
+  playUnsold() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.linearRampToValueAtTime(110, now + 0.35);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.linearRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(now + 0.35);
+  },
+  playSold() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+      gain.gain.setValueAtTime(0.06, now + idx * 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now + idx * 0.07);
+      osc.stop(now + idx * 0.07 + 0.25);
+    });
+  },
+  playTick() {
+    this.init();
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1100, this.ctx.currentTime);
+    gain.gain.setValueAtTime(0.015, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.03);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.03);
+  },
+  // Dramatic ascending arpeggio when a new player enters
+  playIntro() {
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const notes = [261.63, 329.63, 392.00, 523.25, 659.25]; // C4 E4 G4 C5 E5
+    notes.forEach((freq, i) => {
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = i < 3 ? "triangle" : "sine";
+      o.frequency.setValueAtTime(freq, now + i * 0.08);
+      g.gain.setValueAtTime(0.08, now + i * 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+      o.connect(g);
+      g.connect(this.ctx.destination);
+      o.start(now + i * 0.08);
+      o.stop(now + i * 0.08 + 0.3);
+    });
+    // Closing shimmer
+    const shimOsc = this.ctx.createOscillator();
+    const shimGain = this.ctx.createGain();
+    shimOsc.type = "sine";
+    shimOsc.frequency.setValueAtTime(1046.50, now + 0.5);
+    shimOsc.frequency.exponentialRampToValueAtTime(1318.51, now + 0.8);
+    shimGain.gain.setValueAtTime(0.04, now + 0.5);
+    shimGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+    shimOsc.connect(shimGain);
+    shimGain.connect(this.ctx.destination);
+    shimOsc.start(now + 0.5);
+    shimOsc.stop(now + 0.8);
+  }
+};
+
+// ─── SPEECH SYNTHESIS ───
+function speak(text) {
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "hi-IN"; u.rate = 1.1; u.pitch = 1.3; u.volume = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const hf = voices.find(v => v.lang === "hi-IN" && /female|woman|lekha|kalpana|heera|priya/i.test(v.name))
+            || voices.find(v => v.lang === "hi-IN")
+            || voices.find(v => v.lang.startsWith("hi"));
+    if (hf) u.voice = hf;
+    window.speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+function ht(key, vars = {}) {
+  const t = {
+    next: `ध्यान दीजिए! अगले खिलाड़ी हैं — ${vars.name}! बेस प्राइस है ${vars.price} टोकन! बोली लगाइए!`,
+    bid: `${vars.team} ने बोली लगाई — ${vars.price} टोकन!`,
+    sold: `बिक गए! ${vars.name} — ${vars.team} की टीम को — ${vars.price} टोकन में! शानदार!`,
+    nobids: `कोई बोली नहीं! ${vars.name} अनसोल्ड! राउंड दो में मिलेंगे!`,
+    round2: `राउंड दो शुरू! अगले खिलाड़ी — ${vars.name}! बेस प्राइस ${vars.price} टोकन!`,
+    done: `नीलामी समाप्त! सभी को बधाई! एलीट प्रीमियर लीग जिंदाबाद!`,
+  };
+  return t[key] || "";
+}
+
+// ─── STANDINGS & DECIMAL OVERS HELPERS ───
+function oversToDecimal(oversVal) {
+  const integerPart = Math.floor(oversVal);
+  const balls = Math.round((oversVal - integerPart) * 10);
+  return integerPart + (balls / 6);
+}
+
+function calculateStandings(teams, matches) {
+  const stats = {};
+  teams.forEach(t => {
+    stats[t.id] = {
+      id: t.id,
+      name: t.name,
+      symbol: t.symbol,
+      captain: t.captain,
+      played: 0,
+      won: 0,
+      lost: 0,
+      tied: 0,
+      points: 0,
+      runsScored: 0,
+      oversFaced: 0,
+      runsConceded: 0,
+      oversBowled: 0,
+      nrr: 0
+    };
+  });
+
+  if (matches) {
+    matches.forEach(m => {
+      if (m.status !== "completed") return;
+      const t1 = stats[m.team1Id];
+      const t2 = stats[m.team2Id];
+      if (!t1 || !t2) return;
+
+      t1.played += 1;
+      t2.played += 1;
+      
+      t1.runsScored += Number(m.runs1 || 0);
+      t1.runsConceded += Number(m.runs2 || 0);
+      t2.runsScored += Number(m.runs2 || 0);
+      t2.runsConceded += Number(m.runs1 || 0);
+
+      const ov1 = (Number(m.wickets1) === 10) ? 10.0 : (Number(m.overs1) || 10.0);
+      const ov2 = (Number(m.wickets2) === 10) ? 10.0 : (Number(m.overs2) || 10.0);
+
+      t1.oversFaced += oversToDecimal(ov1);
+      t1.oversBowled += oversToDecimal(ov2);
+      t2.oversFaced += oversToDecimal(ov2);
+      t2.oversBowled += oversToDecimal(ov1);
+
+      if (Number(m.runs1) > Number(m.runs2)) {
+        t1.won += 1;
+        t1.points += 2;
+        t2.lost += 1;
+      } else if (Number(m.runs2) > Number(m.runs1)) {
+        t2.won += 1;
+        t2.points += 2;
+        t1.lost += 1;
+      } else {
+        t1.tied += 1;
+        t1.points += 1;
+        t2.tied += 1;
+        t2.points += 1;
+      }
+    });
+  }
+
+  Object.values(stats).forEach(s => {
+    const batRate = s.oversFaced > 0 ? (s.runsScored / s.oversFaced) : 0;
+    const bowlRate = s.oversBowled > 0 ? (s.runsConceded / s.oversBowled) : 0;
+    s.nrr = batRate - bowlRate;
+  });
+
+  return Object.values(stats).sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    return b.nrr - a.nrr;
+  });
+}
+
+// ─── CLIENT IMAGE COMPRESSOR ───
+function compressImage(dataUrl, callback) {
+  const img = new Image();
+  img.src = dataUrl;
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    const MAX_WIDTH = 150;
+    const MAX_HEIGHT = 150;
+    let width = img.width;
+    let height = img.height;
+
+    if (width > height) {
+      if (width > MAX_WIDTH) {
+        height *= MAX_WIDTH / width;
+        width = MAX_WIDTH;
+      }
+    } else {
+      if (height > MAX_HEIGHT) {
+        width *= MAX_HEIGHT / height;
+        height = MAX_HEIGHT;
+      }
+    }
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, width, height);
+    
+    // Output compressed JPG at 70% quality
+    const compressed = canvas.toDataURL("image/jpeg", 0.7);
+    callback(compressed);
+  };
+  img.onerror = () => {
+    callback(dataUrl); // fallback
+  };
+}
+
+// ─── LOGIN PANEL COMPONENT ───
+function AuctioneerLogin({ onSuccess, onBack }) {
+  const [pin, setPin] = React.useState("");
+  const [err, setErr] = React.useState("");
+  const [shake, setShake] = React.useState(false);
+
+  function attempt() {
+    if (pin === AUCTIONEER_PIN) {
+      onSuccess();
+    } else {
+      setErr("गलत पासवर्ड! दोबारा कोशिश करें।");
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+      setPin("");
+    }
+  }
+
+  return (
+    <div style={{ minHeight: "80vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+      <div className="glass-card animate-slide" style={{ maxWidth: 360, width: "100%", textAlign: "center", transform: shake ? "translateX(-8px)" : "none", transition: "transform 0.1s" }}>
+        <div style={{ fontSize: 42, marginBottom: 12 }}>🎙️</div>
+        <h2 className="font-title" style={{ fontSize: 24, color: "var(--gold-light)", marginBottom: 8 }}>Auctioneer Login</h2>
+        <p style={{ color: "var(--text-secondary)", fontSize: 13, marginBottom: 20 }}>Enter the auctioneer passcode to open control panel.</p>
+        <input
+          type="password"
+          placeholder="••••••••"
+          value={pin}
+          onChange={e => { setPin(e.target.value); setErr(""); }}
+          onKeyDown={e => e.key === "Enter" && attempt()}
+          className="input-field"
+          style={{ textAlign: "center", fontSize: 18, letterSpacing: 6, marginBottom: 12 }}
+          autoFocus
+        />
+        {err && <div style={{ color: "var(--danger)", fontSize: 13, marginBottom: 12 }}>{err}</div>}
+        <button onClick={attempt} className="btn-gold" style={{ width: "100%", padding: "12px", marginBottom: 10 }}>
+          🔓 Unlock Controls
+        </button>
+        <button onClick={onBack} className="btn-outline" style={{ width: "100%", padding: "8px", fontSize: 13 }}>
+          ← Back
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── MAIN REACT APP ───
+function App() {
+  const [state, setState] = React.useState(null);
+  const [role, setRole] = React.useState(null);
+  const [activeTab, setActiveTab] = React.useState("home");
+  
+  const [pinInput, setPinInput] = React.useState("");
+  const [pinError, setPinError] = React.useState("");
+  const [displaySecs, setDisplaySecs] = React.useState(30);
+  
+  // Settings
+  const [soundEnabled, setSoundEnabled] = React.useState(true);
+  const [voiceEnabled, setVoiceEnabled] = React.useState(true);
+  const [audioPromptVisible, setAudioPromptVisible] = React.useState(true);
+
+  // Auction Setup Fields
+  const [localBudget, setLocalBudget] = React.useState(10000);
+  const [localIncrement, setLocalIncrement] = React.useState(100);
+  const [localBasePrice, setLocalBasePrice] = React.useState(500);
+  const [localTeams, setLocalTeams] = React.useState([]);
+  
+  // Registration Fields
+  const [regName, setRegName] = React.useState("");
+  const [regAge, setRegAge] = React.useState("");
+  const [regRole, setRegRole] = React.useState("Batsman");
+  const [regBat, setRegBat] = React.useState("Right Hand");
+  const [regBowl, setRegBowl] = React.useState("Right Arm Medium");
+  const [regPhoto, setRegPhoto] = React.useState(null);
+  const [regSubmitted, setRegSubmitted] = React.useState(false);
+  const [regPlayerId, setRegPlayerId] = React.useState(null);
+
+  // Admin Manual Add
+  const [manualName, setManualName] = React.useState("");
+  const [bulkInput, setBulkInput] = React.useState("");
+
+  // Match Editor State
+  const [editingMatchId, setEditingMatchId] = React.useState(null);
+  const [matchScore1, setMatchScore1] = React.useState({ runs: 0, wickets: 0, overs: 0.0 });
+  const [matchScore2, setMatchScore2] = React.useState({ runs: 0, wickets: 0, overs: 0.0 });
+  const [matchStatus, setMatchStatus] = React.useState("scheduled");
+
+  const [loadError, setLoadError] = React.useState(false);
+  const announcedRef = React.useRef(0);
+
+  // Restore Role from LocalStorage
+  React.useEffect(() => {
+    const savedRole = localStorage.getItem("epl_role");
+    if (savedRole) {
+      try { setRole(JSON.parse(savedRole)); } catch(e) { localStorage.removeItem("epl_role"); }
+    }
+    const soundOpt = localStorage.getItem("epl_sound");
+    if (soundOpt !== null) setSoundEnabled(soundOpt === "true");
+    const voiceOpt = localStorage.getItem("epl_voice");
+    if (voiceOpt !== null) setVoiceEnabled(voiceOpt === "true");
+  }, []);
+
+  // Firebase listener
+  React.useEffect(() => {
+    const timer = setTimeout(() => { if (!state) setLoadError(true); }, 9000);
+    listenState(s => {
+      clearTimeout(timer);
+      setState(s);
+      setLocalBudget(s.budget);
+      setLocalIncrement(s.increment);
+      setLocalBasePrice(s.basePrice);
+      setLocalTeams(clone(s.teams || []));
+    });
+    return () => { offState(); clearTimeout(timer); };
+  }, []);
+
+  // Voice Announcement logic
+  React.useEffect(() => {
+    if (!state || !voiceEnabled) return;
+    if (state.lastEventId && state.lastEventId !== announcedRef.current) {
+      announcedRef.current = state.lastEventId;
+      if (state.lastEventText) speak(state.lastEventText);
+    }
+  }, [state?.lastEventId, voiceEnabled]);
+
+  // Audio trigger
+  const enableAudio = () => {
+    AudioSynth.init();
+    setAudioPromptVisible(false);
+    // Play a friendly initial chirp
+    if (soundEnabled) AudioSynth.playBid();
+  };
+
+  // Timer Tick Sound Engine (Final 5s)
+  const lastTickRef = React.useRef(0);
+  React.useEffect(() => {
+    if (state?.stage === "auction" && !state?.timerPaused && displaySecs <= 5 && displaySecs > 0) {
+      if (lastTickRef.current !== displaySecs) {
+        lastTickRef.current = displaySecs;
+        if (soundEnabled) AudioSynth.playTick();
+      }
+    }
+  }, [displaySecs, state?.stage, state?.timerPaused, soundEnabled]);
+
+  // New Player Intro Sound
+  const lastPlayerIdxRef = React.useRef(-1);
+  React.useEffect(() => {
+    if (!state || state.stage !== "auction") { lastPlayerIdxRef.current = -1; return; }
+    const key = `${state.currentRound}-${state.currentIdx}`;
+    if (key !== lastPlayerIdxRef.current) {
+      lastPlayerIdxRef.current = key;
+      if (soundEnabled) AudioSynth.playIntro();
+    }
+  }, [state?.currentIdx, state?.currentRound, state?.stage, soundEnabled]);
+
+  // Bidding & Selling Sound Monitor
+  const lastPriceRef = React.useRef(0);
+  const lastBidderRef = React.useRef(null);
+  const lastHistoryLenRef = React.useRef(0);
+  React.useEffect(() => {
+    if (!state) return;
+    
+    if (state.stage === "auction") {
+      if (state.currentBidderId !== null && 
+          (state.currentPrice > lastPriceRef.current || state.currentBidderId !== lastBidderRef.current)) {
+        if (soundEnabled && lastPriceRef.current > 0) {
+          AudioSynth.playBid();
+        }
+      }
+      lastPriceRef.current = state.currentPrice;
+      lastBidderRef.current = state.currentBidderId;
+    } else {
+      lastPriceRef.current = 0;
+      lastBidderRef.current = null;
+    }
+
+    const historyLen = state.soldHistory ? state.soldHistory.length : 0;
+    if (historyLen > lastHistoryLenRef.current) {
+      const latest = state.soldHistory[historyLen - 1];
+      if (latest) {
+        if (latest.team) {
+          if (soundEnabled) {
+            AudioSynth.playHammer();
+            setTimeout(() => AudioSynth.playSold(), 150);
+          }
+          if (typeof confetti === "function") {
+            confetti({ particleCount: 160, spread: 75, origin: { y: 0.6 } });
+          }
+        } else {
+          if (soundEnabled) AudioSynth.playUnsold();
+        }
+      }
+      lastHistoryLenRef.current = historyLen;
+    }
+  }, [state?.currentPrice, state?.currentBidderId, state?.soldHistory?.length, soundEnabled]);
+
+  // Timer countdown hook
+  React.useEffect(() => {
+    if (!state || state.stage !== "auction") return;
+    const updateTimer = () => {
+      if (state.timerPaused) {
+        setDisplaySecs(Math.max(0, Math.ceil((state.timerLeftMs || 0) / 1000)));
+      } else if (state.deadlineTs) {
+        setDisplaySecs(Math.max(0, Math.ceil((state.deadlineTs - Date.now()) / 1000)));
+      }
+    };
+    updateTimer();
+    const t = setInterval(updateTimer, 250);
+    return () => clearInterval(t);
+  }, [state?.deadlineTs, state?.timerPaused, state?.timerLeftMs, state?.stage]);
+
+  // Watchdog to auto-finalize when timer hits 0
+  React.useEffect(() => {
+    if (!state || state.stage !== "auction" || !state.deadlineTs || state.timerPaused) return;
+    const chk = setInterval(async () => {
+      if (Date.now() >= state.deadlineTs) {
+        const st = await getState();
+        if (st.stage !== "auction" || !st.deadlineTs || st.timerPaused || Date.now() < st.deadlineTs) return;
+        saveState(finalizeCore(clone(st)));
+      }
+    }, 800);
+    return () => clearInterval(chk);
+  }, [state]);
+
+  function finalizeCore(st) {
+    const pool = st.currentRound === 1 ? st.playerPool : st.round2Pool;
+    const player = pool[st.currentIdx];
+    if (!player) return st;
+
+    if (st.currentBidderId === null) {
+      if (st.currentRound === 1) st.round2Pool = [...st.round2Pool, player];
+      st.soldHistory = [...(st.soldHistory || []), { player, team: null, price: 0, round: st.currentRound }];
+      st.lastEventText = ht("nobids", { name: player.name });
+    } else {
+      const team = st.teams.find(t => t.id === st.currentBidderId);
+      st.teams = st.teams.map(t => 
+        t.id === st.currentBidderId 
+          ? { ...t, tokens: t.tokens - st.currentPrice, players: [...(t.players || []), { ...player, price: st.currentPrice }] } 
+          : t
+      );
+      st.soldHistory = [...(st.soldHistory || []), { player, team, price: st.currentPrice, round: st.currentRound }];
+      st.lastEventText = ht("sold", { name: player.name, team: team.name, price: st.currentPrice });
+    }
+    
+    st.lastEventId = (st.lastEventId || 0) + 1;
+    const nextIdx = st.currentIdx + 1;
+    const poolNow = st.currentRound === 1 ? st.playerPool : st.round2Pool;
+    
+    if (nextIdx < poolNow.length) {
+      st.currentIdx = nextIdx;
+      const np = poolNow[nextIdx];
+      st.currentPrice = np.basePrice;
+      st.currentBidderId = null;
+      st.deadlineTs = Date.now() + 30000;
+      st.timerPaused = false;
+      st.timerLeftMs = null;
+    } else {
+      st.stage = st.currentRound === 1 ? "round2gate" : "summary";
+      st.deadlineTs = null;
+    }
+    return st;
+  }
+
+  async function mutate(fn) {
+    const st = await getState();
+    const next = fn(clone(st));
+    if (next) saveState(next);
+  }
+
+  const isAuctioneer = role === "auctioneer";
+  const isViewer = role === "viewer";
+  const isPlayer = role === "player";
+  const myTeamId = (isAuctioneer || isViewer || isPlayer) ? null : role?.teamId;
+
+  // PIN Login for captains
+  function tryPinLogin(teamId) {
+    const team = state.teams.find(t => t.id === teamId);
+    if (pinInput === team.pin) {
+      const nextRole = { teamId };
+      setRole(nextRole);
+      localStorage.setItem("epl_role", JSON.stringify(nextRole));
+      setPinInput("");
+      setPinError("");
+      setActiveTab("auction");
+    } else {
+      setPinError("गलत पिन! दोबारा कोशिश करें।");
+    }
+  }
+
+  function handleLogout() {
+    setRole(null);
+    localStorage.removeItem("epl_role");
+    setActiveTab("home");
+  }
+
+  // Sound Config Sync
+  function toggleSound() {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    localStorage.setItem("epl_sound", String(next));
+  }
+
+  function toggleVoice() {
+    const next = !voiceEnabled;
+    setVoiceEnabled(next);
+    localStorage.setItem("epl_voice", String(next));
+  }
+
+  // Registration Actions
+  function handlePhoto(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      // Compress immediately to prevent RTDB overflow
+      compressImage(ev.target.result, compressed => {
+        setRegPhoto(compressed);
+      });
+    };
+    r.readAsDataURL(f);
+  }
+
+  async function submitRegistration() {
+    if (!regName.trim()) return;
+    const pid = Date.now();
+    setRegPlayerId(pid);
+    const st = await getState();
+    st.pendingPlayers = [...(st.pendingPlayers || []), {
+      id: pid,
+      name: regName.trim(),
+      age: regAge || "—",
+      role: regRole,
+      bat: regBat,
+      bowl: regBowl,
+      photo: regPhoto,
+      status: "pending"
+    }];
+    saveState(st);
+    setRegSubmitted(true);
+  }
+
+  // Admin Actions
+  async function approvePlayer(pid) {
+    const st = await getState();
+    const p = st.pendingPlayers.find(x => x.id === pid);
+    if (!p) return;
+    st.pendingPlayers = st.pendingPlayers.map(x => x.id === pid ? { ...x, status: "approved" } : x);
+    st.playerPool = [...(st.playerPool || []), { ...p, basePrice: st.basePrice }];
+    saveState(st);
+  }
+
+  async function rejectPlayer(pid) {
+    const st = await getState();
+    st.pendingPlayers = st.pendingPlayers.map(x => x.id === pid ? { ...x, status: "rejected" } : x);
+    saveState(st);
+  }
+
+  async function lockBudgets() {
+    const st = await getState();
+    st.budget = localBudget;
+    st.increment = localIncrement;
+    st.basePrice = localBasePrice;
+    st.teams = localTeams.map(t => ({ ...t, tokens: localBudget }));
+    st.budgetLocked = true;
+    saveState(st);
+  }
+
+  async function saveTeams() {
+    const st = await getState();
+    st.teams = localTeams.map(t => ({ ...t, tokens: st.budgetLocked ? st.budget : t.tokens }));
+    saveState(st);
+  }
+
+  async function addManualPlayer() {
+    if (!manualName.trim()) return;
+    const st = await getState();
+    st.playerPool = [...(st.playerPool || []), {
+      id: Date.now(),
+      name: manualName.trim(),
+      basePrice: st.basePrice,
+      role: "All-rounder",
+      bat: "Right Hand",
+      bowl: "Right Arm Medium",
+      photo: null,
+      age: "—"
+    }];
+    saveState(st);
+    setManualName("");
+  }
+
+  async function bulkImportPlayers() {
+    if (!bulkInput.trim()) return;
+    const names = bulkInput.split(/[\n,]+/).map(n => n.trim()).filter(Boolean);
+    if (!names.length) return;
+    
+    const st = await getState();
+    const baseId = Date.now();
+    const newPlayers = names.map((name, idx) => ({
+      id: baseId + idx,
+      name,
+      basePrice: st.basePrice,
+      role: "All-rounder",
+      bat: "Right Hand",
+      bowl: "Right Arm Medium",
+      photo: null,
+      age: "—"
+    }));
+    st.playerPool = [...(st.playerPool || []), ...newPlayers];
+    saveState(st);
+    setBulkInput("");
+    alert(`Successfully imported ${newPlayers.length} players!`);
+  }
+
+  async function removePoolPlayer(pid) {
+    const st = await getState();
+    st.playerPool = st.playerPool.filter(x => x.id !== pid);
+    saveState(st);
+  }
+
+  // Fisher-Yates shuffle for random auction order
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  async function startAuction() {
+    const st = await getState();
+    if (!st.playerPool || !st.playerPool.length) return;
+    // Shuffle the pool randomly like IPL auction
+    st.playerPool = shuffleArray(st.playerPool);
+    st.stage = "auction";
+    st.currentRound = 1;
+    st.currentIdx = 0;
+    const p = st.playerPool[0];
+    st.currentPrice = p.basePrice;
+    st.currentBidderId = null;
+    st.deadlineTs = Date.now() + 30000;
+    st.timerPaused = false;
+    st.timerLeftMs = null;
+    st.lastEventId = (st.lastEventId || 0) + 1;
+    st.lastEventText = ht("next", { name: p.name, price: p.basePrice });
+    saveState(st);
+  }
+
+  function pauseTimer() {
+    mutate(st => {
+      if (st.stage !== "auction" || st.timerPaused) return null;
+      st.timerPaused = true;
+      st.timerLeftMs = Math.max(0, st.deadlineTs - Date.now());
+      st.deadlineTs = null;
+      return st;
+    });
+  }
+
+  function resumeTimer() {
+    mutate(st => {
+      if (st.stage !== "auction" || !st.timerPaused) return null;
+      st.timerPaused = false;
+      st.deadlineTs = Date.now() + (st.timerLeftMs || 30000);
+      st.timerLeftMs = null;
+      return st;
+    });
+  }
+
+  function addTime() {
+    mutate(st => {
+      if (st.stage !== "auction") return null;
+      if (st.timerPaused) {
+        st.timerLeftMs = (st.timerLeftMs || 0) + 10000;
+      } else {
+        st.deadlineTs = (st.deadlineTs || Date.now()) + 10000;
+      }
+      return st;
+    });
+  }
+
+  function placeBid(teamId) {
+    mutate(st => {
+      const team = st.teams.find(t => t.id === teamId);
+      const nextPrice = st.currentBidderId === null ? st.currentPrice : st.currentPrice + Number(st.increment);
+      if (team.tokens < nextPrice || st.currentBidderId === teamId) return null;
+      
+      // Limit to max 11 players
+      if (team.players && team.players.length >= 11) {
+        alert("squad is already full (11 player limit reached)!");
+        return null;
+      }
+
+      st.currentPrice = nextPrice;
+      st.currentBidderId = teamId;
+      
+      // Snipe Protection: Restores timer to 10s if bidding in the last 10s
+      if (st.timerPaused) {
+        st.timerLeftMs = Math.max(st.timerLeftMs || 30000, 10000);
+      } else {
+        const timeRemaining = st.deadlineTs - Date.now();
+        if (timeRemaining < 10000) {
+          st.deadlineTs = Date.now() + 10000;
+        }
+      }
+
+      st.lastEventId = (st.lastEventId || 0) + 1;
+      st.lastEventText = ht("bid", { team: team.name, price: nextPrice });
+      return st;
+    });
+  }
+
+  function manualFinalize() {
+    mutate(st => finalizeCore(st));
+  }
+
+  function startRound2() {
+    mutate(st => {
+      if (!st.round2Pool || !st.round2Pool.length) {
+        st.stage = "summary";
+        return st;
+      }
+      st.currentRound = 2;
+      st.currentIdx = 0;
+      st.stage = "auction";
+      const p = st.round2Pool[0];
+      st.currentPrice = p.basePrice;
+      st.currentBidderId = null;
+      st.deadlineTs = Date.now() + 30000;
+      st.timerPaused = false;
+      st.timerLeftMs = null;
+      st.lastEventId = (st.lastEventId || 0) + 1;
+      st.lastEventText = ht("round2", { name: p.name, price: p.basePrice });
+      return st;
+    });
+  }
+
+  function skipRound2() {
+    mutate(st => {
+      st.stage = "summary";
+      return st;
+    });
+  }
+
+  // Resets only progress, keeping roster configs, matches, and registrants
+  function resetAuctionProgress() {
+    if (!confirm("Are you sure you want to reset all auction progress? Matches and registrations will be kept.")) return;
+    mutate(st => {
+      st.stage = "setup";
+      st.budgetLocked = false;
+      st.currentIdx = 0;
+      st.currentRound = 1;
+      st.currentPrice = 0;
+      st.currentBidderId = null;
+      st.deadlineTs = null;
+      st.timerPaused = false;
+      st.timerLeftMs = null;
+      st.round2Pool = [];
+      st.soldHistory = [];
+      st.teams = st.teams.map(t => ({ ...t, tokens: st.budget, players: [] }));
+      return st;
+    });
+  }
+
+  // Wipes everything to original Season 4 setup
+  function resetFullDatabase() {
+    if (!confirm("WARNING: This will wipe EVERYTHING, resetting all matches, teams, and registrations back to defaults. Proceed?")) return;
+    saveState(clone(defaultState));
+    handleLogout();
+  }
+
+  // Matches Score Editor Actions
+  function openMatchEditor(m) {
+    setEditingMatchId(m.id);
+    setMatchScore1({ runs: m.runs1 || 0, wickets: m.wickets1 || 0, overs: m.overs1 || 0.0 });
+    setMatchScore2({ runs: m.runs2 || 0, wickets: m.wickets2 || 0, overs: m.overs2 || 0.0 });
+    setMatchStatus(m.status || "scheduled");
+  }
+
+  async function saveMatchScore() {
+    const st = await getState();
+    st.matches = st.matches.map(m => {
+      if (m.id !== editingMatchId) return m;
+
+      // Auto-determine result text
+      let resText = "";
+      if (matchStatus === "completed") {
+        const team1Name = st.teams.find(t => t.id === m.team1Id)?.name || "Team 1";
+        const team2Name = st.teams.find(t => t.id === m.team2Id)?.name || "Team 2";
+        if (Number(matchScore1.runs) > Number(matchScore2.runs)) {
+          const runDiff = Number(matchScore1.runs) - Number(matchScore2.runs);
+          resText = `${team1Name} won by ${runDiff} runs`;
+        } else if (Number(matchScore2.runs) > Number(matchScore1.runs)) {
+          const wicketsRemaining = 10 - Number(matchScore2.wickets);
+          resText = `${team2Name} won by ${wicketsRemaining} wickets`;
+        } else {
+          resText = "Match Tied";
+        }
+      } else if (matchStatus === "live") {
+        resText = "Match Live";
+      }
+
+      return {
+        ...m,
+        runs1: Number(matchScore1.runs),
+        wickets1: Number(matchScore1.wickets),
+        overs1: Number(matchScore1.overs),
+        runs2: Number(matchScore2.runs),
+        wickets2: Number(matchScore2.wickets),
+        overs2: Number(matchScore2.overs),
+        status: matchStatus,
+        resultText: resText
+      };
+    });
+    saveState(st);
+    setEditingMatchId(null);
+  }
+
+  if (loadError) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 30, textAlign: "center" }}>
+        <div style={{ fontSize: 50, marginBottom: 12 }}>⚠️</div>
+        <h2 className="font-title" style={{ color: "var(--danger)", fontSize: 24, marginBottom: 10 }}>Database Connection Failed</h2>
+        <p style={{ color: "var(--text-secondary)", fontSize: 14, maxWidth: 400, marginBottom: 20 }}>
+          Could not sync with the Firebase auction room. Please check your internet connection or verify the database rules.
+        </p>
+        <button onClick={() => window.location.reload()} className="btn-gold" style={{ padding: "10px 24px" }}>🔄 Retry Connection</button>
+      </div>
+    );
+  }
+
+  if (!state) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
+        <div style={{ fontSize: 44, animation: "bounce 2s infinite" }}>🏏</div>
+        <h3 className="font-title" style={{ fontSize: 20 }}>Syncing Elite Premier League...</h3>
+        <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>Connecting to real-time database room</div>
+      </div>
+    );
+  }
+
+  const standings = calculateStandings(state.teams, state.matches);
+  const liveAuctionOngoing = state.stage === "auction";
+
+  return (
+    <div style={{ position: "relative" }}>
+      {/* Floating ambient particles */}
+      <div className="bg-particles">
+        {Array.from({ length: 15 }).map((_, i) => (
+          <span key={i} style={{
+            left: `${Math.random() * 100}%`,
+            width: `${3 + Math.random() * 5}px`,
+            height: `${3 + Math.random() * 5}px`,
+            animationDuration: `${12 + Math.random() * 20}s`,
+            animationDelay: `${Math.random() * 10}s`,
+            bottom: `-10px`
+          }} />
+        ))}
+      </div>
+      {/* ─── AUDIO OPT-IN BANNER ─── */}
+      {audioPromptVisible && (
+        <div style={{ background: "linear-gradient(90deg, #1e3a8a, #3b82f6)", padding: "10px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, fontSize: 13, borderBottom: "1px solid rgba(255,255,255,0.15)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span>🔊</span>
+            <span>Click to unlock the full audio experience (IPL bidding sounds, hammer beats, and voice notifications).</span>
+          </div>
+          <button onClick={enableAudio} className="btn-gold" style={{ padding: "6px 14px", fontSize: 12, whiteSpace: "nowrap" }}>
+            Enable Sounds
+          </button>
+        </div>
+      )}
+
+      {/* ─── APP HEADER ─── */}
+      <header style={{ background: "rgba(10, 17, 43, 0.95)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", borderBottom: "1px solid var(--border-color)", position: "sticky", top: 0, zIndex: 100, padding: "14px 20px" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", mdDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ fontSize: 26 }}>🏆</span>
+            <div>
+              <h1 className="font-title" style={{ fontSize: 20, fontWeight: 800, letterSpacing: 0.5, color: "var(--gold-light)" }}>ELITE PREMIER LEAGUE</h1>
+              <div style={{ fontSize: 10, color: "var(--blue)", fontWeight: 600 }}>SEASON 4 • OFFICIAL HUB</div>
+            </div>
+          </div>
+
+          {/* Quick Settings & Role badge */}
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+            <button onClick={toggleSound} className="btn-outline" style={{ padding: "5px 10px", fontSize: 12 }}>
+              {soundEnabled ? "🔊 SFX On" : "🔇 SFX Off"}
+            </button>
+            <button onClick={toggleVoice} className="btn-outline" style={{ padding: "5px 10px", fontSize: 12 }}>
+              {voiceEnabled ? "🗣️ Hindi Voice" : "🤐 Voice Mute"}
+            </button>
+            
+            {role ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span className="glass-card" style={{ padding: "5px 10px", borderRadius: 8, fontSize: 11, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                  {isAuctioneer && "🎙️ Auctioneer"}
+                  {isViewer && "👀 Viewer"}
+                  {myTeamId && `👑 Captain: ${state.teams.find(t => t.id === myTeamId)?.captain}`}
+                </span>
+                <button onClick={handleLogout} className="btn-outline" style={{ padding: "4px 8px", fontSize: 10, borderColor: "#ff808088", color: "#ff8080" }}>
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <span className="glass-card" style={{ padding: "4px 8px", borderRadius: 8, fontSize: 11, background: "rgba(255,255,255,0.03)", color: "var(--text-secondary)" }}>
+                Guest Viewer
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Tab Navigation */}
+        <nav style={{ maxWidth: 600, margin: "12px auto 0", display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6 }}>
+          {[
+            { id: "home", label: "Hub", icon: "🏠" },
+            { id: "auction", label: "Auction", icon: "🔨", badge: liveAuctionOngoing },
+            { id: "squads", label: "Squads", icon: "👥" },
+            { id: "register", label: "Register", icon: "📝" },
+            { id: "admin", label: "Admin", icon: "⚙️" }
+          ].map(t => (
+            <button
+              key={t.id}
+              onClick={() => {
+                if (t.id === "admin" && role !== "auctioneer") {
+                  setRole("auctioneer_login");
+                } else {
+                  setActiveTab(t.id);
+                }
+              }}
+              style={{
+                position: "relative",
+                padding: "8px 4px",
+                borderRadius: "8px",
+                border: "none",
+                background: activeTab === t.id ? "rgba(229, 184, 66, 0.15)" : "transparent",
+                color: activeTab === t.id ? "var(--gold-light)" : "var(--text-secondary)",
+                fontWeight: activeTab === t.id ? "700" : "500",
+                fontSize: "12px",
+                cursor: "pointer",
+                transition: "all 0.2s ease"
+              }}
+            >
+              <div style={{ fontSize: 16, marginBottom: 2 }}>{t.icon}</div>
+              <div>{t.label}</div>
+              {t.badge && (
+                <span className="live-badge" style={{ position: "absolute", top: 4, right: 12, width: 7, height: 7, borderRadius: "50%", background: "var(--danger)" }}></span>
+              )}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {/* ─── ROLE SELECT PANEL (Overlays when no role selected and attempting specific actions) ─── */}
+      {role === "auctioneer_login" && (
+        <AuctioneerLogin onSuccess={() => { setRole("auctioneer"); setActiveTab("admin"); }} onBack={() => setRole(null)} />
+      )}
+
+      {role === null && activeTab === "auction" && (
+        <div style={{ maxWidth: 440, margin: "40px auto", padding: 20 }} className="glass-card animate-slide">
+          <div style={{ textAlign: "center", marginBottom: 20 }}>
+            <h2 className="font-title" style={{ fontSize: 24, color: "var(--gold-light)" }}>Bidding Arena Gate</h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: 13, marginTop: 4 }}>Select your access role to enter the auction room.</p>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <button onClick={() => { setRole("viewer"); localStorage.setItem("epl_role", JSON.stringify("viewer")); }} className="btn-blue" style={{ padding: 12 }}>
+              👀 Watch Auction Live (Viewer)
+            </button>
+            <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", margin: "8px 0" }}></div>
+            
+            <label style={{ fontSize: 11, color: "var(--gold)", fontWeight: 600, letterSpacing: 1 }}>TEAM CAPTAIN ACCESS</label>
+            <input 
+              type="password" 
+              placeholder="Enter team PIN passcode" 
+              value={pinInput} 
+              onChange={e => { setPinInput(e.target.value); setPinError(""); }} 
+              className="input-field" 
+              style={{ textAlign: "center", fontSize: 15, letterSpacing: 4 }}
+            />
+            {pinError && <div style={{ color: "var(--danger)", fontSize: 12, textAlign: "center" }}>{pinError}</div>}
+            
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              {state.teams.map(t => (
+                <button key={t.id} onClick={() => tryPinLogin(t.id)} className="btn-outline" style={{ padding: "8px 4px", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center", gap: 4 }}>
+                  <span>{t.symbol}</span> <span>{t.captain}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ─── TAB CONTENT PANELS ─── */}
+      <main style={{ maxWidth: 1200, margin: "20px auto", padding: "0 16px 40px" }}>
+        
+        {/* TAB 1: HUB / DASHBOARD */}
+        {activeTab === "home" && role !== "auctioneer_login" && (
+          <div className="animate-slide" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+            
+            {/* STADIUM BANNER */}
+            <div className="glass-card" style={{ padding: "30px 20px", background: "linear-gradient(135deg, rgba(21, 36, 88, 0.8) 0%, rgba(7, 11, 25, 0.95) 100%)", textAlign: "center", border: "1px solid rgba(212, 175, 55, 0.25)" }}>
+              <div style={{ fontSize: 12, color: "var(--gold)", fontWeight: 700, letterSpacing: 2, marginBottom: 6 }}>WELCOME TO SEASON 4</div>
+              <h2 className="font-title" style={{ fontSize: 32, fontWeight: 900, textShadow: "0 0 10px rgba(0,0,0,0.5)", marginBottom: 10 }}>Elite Premier League</h2>
+              <p style={{ color: "var(--text-secondary)", fontSize: 14, maxWidth: 600, margin: "0 auto 16px" }}>
+                Get ready for a high-intensity weekend of competitive cricket. 5 elite teams led by 5 captains, fighting in 10-over matches for the ultimate championship!
+              </p>
+              
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12 }}>
+                <div className="glass-card" style={{ padding: "10px 18px", borderRadius: 10, background: "rgba(255,255,255,0.03)" }}>
+                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>AUCTION TIME</div>
+                  <div style={{ fontWeight: 700, color: "var(--gold-light)" }}>Friday 8:00 PM</div>
+                </div>
+                <div className="glass-card" style={{ padding: "10px 18px", borderRadius: 10, background: "rgba(255,255,255,0.03)" }}>
+                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>LEAGUE STARTS</div>
+                  <div style={{ fontWeight: 700, color: "var(--gold-light)" }}>Saturday 6:00 AM</div>
+                </div>
+                <div className="glass-card" style={{ padding: "10px 18px", borderRadius: 10, background: "rgba(255,255,255,0.03)" }}>
+                  <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>GAME FORMAT</div>
+                  <div style={{ fontWeight: 700, color: "var(--gold-light)" }}>10 Overs Per Side</div>
+                </div>
+              </div>
+            </div>
+
+            {/* LEAGUE TABLE & CAPTAINS LIST */}
+            <div className="responsive-grid">
+              {/* Point Table */}
+              <div className="glass-card" style={{ gridColumn: "span 2" }}>
+                <h3 className="font-title" style={{ color: "var(--gold-light)", fontSize: 18, marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
+                  <span>📊</span> Standings Table
+                </h3>
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, textAlign: "left" }}>
+                    <thead>
+                      <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.1)", color: "var(--text-secondary)" }}>
+                        <th style={{ padding: "8px 4px" }}>Pos</th>
+                        <th style={{ padding: "8px 4px" }}>Team</th>
+                        <th style={{ padding: "8px 4px" }}>Captain</th>
+                        <th style={{ padding: "8px 4px", textAlign: "center" }}>P</th>
+                        <th style={{ padding: "8px 4px", textAlign: "center" }}>W</th>
+                        <th style={{ padding: "8px 4px", textAlign: "center" }}>L</th>
+                        <th style={{ padding: "8px 4px", textAlign: "center" }}>Pts</th>
+                        <th style={{ padding: "8px 4px", textAlign: "right" }}>NRR</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {standings.map((s, idx) => {
+                        const isPlayoffs = idx < 3;
+                        return (
+                          <tr key={s.id} style={{ 
+                            borderBottom: "1px solid rgba(255,255,255,0.05)",
+                            background: isPlayoffs ? "rgba(0, 225, 255, 0.02)" : "transparent"
+                          }}>
+                            <td style={{ padding: "12px 4px", fontWeight: "bold", color: idx === 0 ? "var(--gold-light)" : "inherit" }}>
+                              {idx + 1}
+                              {isPlayoffs && <span style={{ fontSize: 8, color: "var(--blue)", display: "block" }}>Playoff</span>}
+                            </td>
+                            <td style={{ padding: "12px 4px", fontWeight: "600" }}>{s.symbol} {s.name}</td>
+                            <td style={{ padding: "12px 4px", color: "var(--text-secondary)" }}>{s.captain}</td>
+                            <td style={{ padding: "12px 4px", textAlign: "center" }}>{s.played}</td>
+                            <td style={{ padding: "12px 4px", textAlign: "center", color: "var(--success)" }}>{s.won}</td>
+                            <td style={{ padding: "12px 4px", textAlign: "center", color: "var(--danger)" }}>{s.lost}</td>
+                            <td style={{ padding: "12px 4px", textAlign: "center", fontWeight: "bold", color: "var(--gold-light)" }}>{s.points}</td>
+                            <td style={{ padding: "12px 4px", textAlign: "right", color: s.nrr >= 0 ? "var(--success)" : "var(--danger)" }}>
+                              {s.nrr >= 0 ? `+${s.nrr.toFixed(3)}` : s.nrr.toFixed(3)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div style={{ marginTop: 12, fontSize: 11, color: "var(--text-secondary)", borderTop: "1px dashed rgba(255,255,255,0.1)", paddingTop: 8 }}>
+                  💡 Top 3 teams qualify for the playoffs next weekend.
+                </div>
+              </div>
+
+              {/* Captains Panel */}
+              <div className="glass-card">
+                <h3 className="font-title" style={{ color: "var(--gold-light)", fontSize: 18, marginBottom: 14 }}>👑 Team Captains</h3>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  {state.teams.map(t => (
+                    <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, background: "rgba(255,255,255,0.02)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.05)" }}>
+                      <div style={{ fontSize: 24, width: 44, height: 44, borderRadius: "50%", background: "rgba(212,175,55,0.1)", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid rgba(212,175,55,0.2)" }}>
+                        {t.symbol}
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: "bold" }}>Captain {t.captain}</div>
+                        <div style={{ fontSize: 11, color: "var(--text-secondary)" }}>{t.name}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* MATCH SCHEDULE */}
+            <div className="glass-card">
+              <h3 className="font-title" style={{ color: "var(--gold-light)", fontSize: 18, marginBottom: 14, display: "flex", alignItems: "center", gap: 8 }}>
+                <span>🏟️</span> Match Schedule & Results
+              </h3>
+              
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+                {(state.matches || []).map(m => {
+                  const t1 = state.teams.find(t => t.id === m.team1Id);
+                  const t2 = state.teams.find(t => t.id === m.team2Id);
+                  
+                  let statusColor = "rgba(255,255,255,0.2)";
+                  if (m.status === "live") statusColor = "var(--danger)";
+                  if (m.status === "completed") statusColor = "var(--success)";
+
+                  return (
+                    <div key={m.id} style={{ 
+                      padding: 14, 
+                      borderRadius: 12, 
+                      background: "rgba(0,0,0,0.2)", 
+                      borderLeft: `4px solid ${statusColor}`,
+                      position: "relative"
+                    }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-secondary)", marginBottom: 8 }}>
+                        <span>Match {m.id} • {m.date} ({m.time})</span>
+                        <span style={{ 
+                          fontWeight: "bold", 
+                          color: m.status === "live" ? "var(--danger)" : m.status === "completed" ? "var(--success)" : "inherit"
+                        }}>
+                          {m.status === "live" ? "🔴 LIVE" : m.status === "completed" ? "✓ FINISHED" : "SCHEDULED"}
+                        </span>
+                      </div>
+                      
+                      <div style={{ display: "flex", flexDirection: "column", gap: 6, margin: "8px 0" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ fontWeight: m.status === "completed" && m.runs1 > m.runs2 ? "bold" : "normal" }}>
+                            {t1?.symbol} {t1?.name}
+                          </span>
+                          {m.status !== "scheduled" && (
+                            <span style={{ fontFamily: "Outfit", fontWeight: 700 }}>
+                              {m.runs1}/{m.wickets1} <span style={{ fontSize: 10, color: "var(--text-secondary)", fontWeight: "normal" }}>({m.overs1} ov)</span>
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span style={{ fontWeight: m.status === "completed" && m.runs2 > m.runs1 ? "bold" : "normal" }}>
+                            {t2?.symbol} {t2?.name}
+                          </span>
+                          {m.status !== "scheduled" && (
+                            <span style={{ fontFamily: "Outfit", fontWeight: 700 }}>
+                              {m.runs2}/{m.wickets2} <span style={{ fontSize: 10, color: "var(--text-secondary)", fontWeight: "normal" }}>({m.overs2} ov)</span>
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {m.resultText && (
+                        <div style={{ fontSize: 12, color: "var(--gold-light)", fontWeight: "600", marginTop: 8, borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: 6 }}>
+                          🏆 {m.resultText}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {/* TAB 2: LIVE AUCTION ARENA */}
+        {activeTab === "auction" && role !== null && role !== "auctioneer_login" && (
+          <div className="animate-slide">
+            
+            {/* Setup State View */}
+            {state.stage === "setup" && (
+              <div className="glass-card" style={{ textAlign: "center", padding: "60px 20px", maxWidth: 500, margin: "40px auto" }}>
+                <div style={{ fontSize: 60, marginBottom: 16 }}>🔨</div>
+                <h3 className="font-title" style={{ fontSize: 24, color: "var(--gold-light)", marginBottom: 8 }}>Auction Arena Locked</h3>
+                <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 20 }}>
+                  The auctioneer has not started the session yet. Wait for the setup phase to finish. Player registrations and budgets are currently being locked.
+                </p>
+                <div style={{ fontSize: 12, color: "var(--blue)", animation: "pulse-glow 2s infinite", display: "inline-block", padding: "6px 16px", borderRadius: 20, background: "rgba(0, 225, 255, 0.05)" }}>
+                  ⏳ Syncing in real-time...
+                </div>
+              </div>
+            )}
+
+            {/* Round 2 Gate View */}
+            {state.stage === "round2gate" && (
+              <div className="glass-card" style={{ textAlign: "center", padding: 36, maxWidth: 500, margin: "40px auto" }}>
+                <h2 className="font-title" style={{ color: "var(--gold-light)" }}>Round 1 Completed</h2>
+                <p style={{ color: "var(--text-secondary)", margin: "10px 0 20px" }}>
+                  {state.round2Pool ? state.round2Pool.length : 0} players remain unsold. These players will return in Round 2.
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 24 }}>
+                  {(state.round2Pool || []).map(p => (
+                    <span key={p.id} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(212,175,55,0.2)", padding: "5px 12px", borderRadius: 20, fontSize: 12 }}>
+                      {p.name}
+                    </span>
+                  ))}
+                </div>
+                {isAuctioneer ? (
+                  <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+                    {(state.round2Pool || []).length > 0 && (
+                      <button onClick={startRound2} className="btn-gold" style={{ padding: "10px 20px" }}>Start Round 2</button>
+                    )}
+                    <button onClick={skipRound2} className="btn-outline" style={{ padding: "10px 20px" }}>Skip to Summary</button>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>Waiting for the auctioneer to transition to Round 2...</div>
+                )}
+              </div>
+            )}
+
+            {/* Live Auction State View */}
+            {state.stage === "auction" && (() => {
+              const pool = state.currentRound === 1 ? state.playerPool : state.round2Pool;
+              const cur = pool[state.currentIdx];
+              const leadingTeam = state.currentBidderId ? state.teams.find(t => t.id === state.currentBidderId) : null;
+              const myTeam = myTeamId ? state.teams.find(t => t.id === myTeamId) : null;
+              
+              const nextPrice = state.currentBidderId === null ? state.currentPrice : state.currentPrice + Number(state.increment);
+              const maxTime = 30;
+              const strokeDashoffset = 251.32 - (251.32 * displaySecs) / maxTime;
+
+              return (
+                <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                  
+                  {/* Top Bar Indicators */}
+                  <div className="glass-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 20px", flexWrap: "wrap", gap: 10 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span className="live-badge" style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--danger)" }}></span>
+                      <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1 }}>ROUND {state.currentRound} LIVE</span>
+                    </div>
+                    <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+                      Player <span style={{ color: "var(--gold-light)", fontWeight: "bold" }}>{state.currentIdx + 1}</span> of {pool.length}
+                    </div>
+                  </div>
+
+                  {/* Main Grid: Left Card, Center Ring, Right Bids */}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr", lgDirection: "row", gridTemplateColumns: "repeat(12, 1fr)", gap: 20 }}>
+                    
+                    {/* Left: Player Profile Card */}
+                    <div className="glass-card player-entrance" key={`player-${state.currentIdx}-${state.currentRound}`} style={{ gridColumn: "span 12", mdColumn: "span 5", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden" }}>
+                      <div style={{ position: "relative", marginBottom: 16 }}>
+                        {cur?.photo ? (
+                          <img src={cur.photo} alt={cur.name} style={{ width: 140, height: 140, borderRadius: "50%", objectFit: "cover", border: "4px solid var(--gold)", boxShadow: "0 0 20px rgba(212,175,55,0.2)" }} />
+                        ) : (
+                          <div style={{ width: 140, height: 140, borderRadius: "50%", background: "rgba(255,255,255,0.03)", border: "3px dashed rgba(212,175,55,0.4)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 50 }}>
+                            🏏
+                          </div>
+                        )}
+                        <span style={{ position: "absolute", bottom: 0, right: 6, background: "var(--gold)", color: "#000", padding: "4px 10px", borderRadius: 20, fontSize: 10, fontWeight: "bold" }}>
+                          BASE {cur?.basePrice} 🪙
+                        </span>
+                      </div>
+                      
+                      <h2 className="font-title" style={{ fontSize: 28, fontWeight: 800, marginBottom: 4 }}>{cur?.name}</h2>
+                      
+                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, margin: "8px 0 16px" }}>
+                        <span style={{ background: "rgba(0, 225, 255, 0.07)", border: "1px solid rgba(0, 225, 255, 0.15)", color: "var(--blue)", fontSize: 11, padding: "4px 10px", borderRadius: 20 }}>
+                          👤 {cur?.role}
+                        </span>
+                        <span style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", fontSize: 11, padding: "4px 10px", borderRadius: 20 }}>
+                          📅 Age {cur?.age || "—"}
+                        </span>
+                        <span style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", fontSize: 11, padding: "4px 10px", borderRadius: 20 }}>
+                          🏏 {cur?.bat} Bat
+                        </span>
+                        <span style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", fontSize: 11, padding: "4px 10px", borderRadius: 20 }}>
+                          ⚾ {cur?.bowl}
+                        </span>
+                      </div>
+
+                      <div style={{ background: "rgba(0,0,0,0.2)", width: "100%", padding: 14, borderRadius: 10, border: "1px solid rgba(255,255,255,0.05)" }}>
+                        <div style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 2 }} className="shimmer-text">NOW BIDDING</div>
+                        <div key={`price-${state.currentPrice}`} className="price-pop" style={{ fontSize: 36, fontWeight: 900, color: "var(--gold-light)", fontFamily: "Outfit" }}>
+                          {state.currentPrice} <span style={{ fontSize: 16 }}>🪙</span>
+                        </div>
+                        {leadingTeam ? (
+                          <div style={{ color: "var(--success)", fontSize: 13, fontWeight: "bold", display: "inline-flex", alignItems: "center", gap: 4, marginTop: 4 }}>
+                            <span>🤝 Leading Bidder:</span>
+                            <span>{leadingTeam.symbol} {leadingTeam.name}</span>
+                          </div>
+                        ) : (
+                          <div style={{ color: "var(--text-secondary)", fontSize: 12, marginTop: 4 }}>🚫 No Bids Placed Yet</div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Center: Countdown Timer Ring & Bidding Panel */}
+                    <div className="glass-card" style={{ gridColumn: "span 12", mdColumn: "span 7", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", minHeight: 340 }}>
+                      
+                      {/* Timer & Controls */}
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 20, width: "100%", margin: "20px 0" }}>
+                        <div className={displaySecs <= 10 ? "pulse-timer" : ""} style={{ position: "relative", width: 120, height: 120 }}>
+                          <svg width="120" height="120" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.05)" strokeWidth="6" fill="transparent" />
+                            <circle cx="50" cy="50" r="40" stroke={displaySecs <= 10 ? "var(--danger)" : "var(--gold)"} strokeWidth="6" fill="transparent"
+                                    strokeDasharray="251.32" strokeDashoffset={strokeDashoffset} strokeLinecap="round"
+                                    style={{ transition: "stroke-dashoffset 0.25s linear", transform: "rotate(-90deg)", transformOrigin: "50% 50%" }} />
+                            <text x="50%" y="50%" dominantBaseline="middle" textAnchor="middle" fill="white" fontSize="22" fontWeight="bold" fontFamily="Outfit">
+                              {displaySecs}s
+                            </text>
+                          </svg>
+                          {state.timerPaused && (
+                            <span style={{ position: "absolute", bottom: -8, left: "50%", transform: "translateX(-50%)", background: "var(--danger)", color: "white", padding: "2px 8px", borderRadius: 10, fontSize: 8, fontWeight: "bold" }}>
+                              PAUSED
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Auctioneer-only Live Overlay Buttons */}
+                        {isAuctioneer && (
+                          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                            {state.timerPaused ? (
+                              <button onClick={resumeTimer} className="btn-gold" style={{ padding: "8px 14px", fontSize: 11 }}>▶ Resume</button>
+                            ) : (
+                              <button onClick={pauseTimer} className="btn-outline" style={{ padding: "8px 14px", fontSize: 11, borderColor: "var(--danger)" }}>⏸ Pause</button>
+                            )}
+                            <button onClick={addTime} className="btn-outline" style={{ padding: "8px 14px", fontSize: 11 }}>+10s Ext</button>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Captain Bid Button or Status details */}
+                      <div style={{ width: "100%", textAlign: "center" }}>
+                        {myTeamId ? (() => {
+                          const myTeamObj = state.teams.find(t => t.id === myTeamId);
+                          const isLeading = state.currentBidderId === myTeamId;
+                          const cantAfford = myTeamObj.tokens < nextPrice;
+                          const squadFull = myTeamObj.players && myTeamObj.players.length >= 11;
+
+                          return (
+                            <div style={{ padding: 12 }}>
+                              <button 
+                                onClick={() => placeBid(myTeamId)} 
+                                disabled={isLeading || cantAfford || squadFull}
+                                className="btn-gold" 
+                                style={{ width: "100%", maxWidth: 380, padding: 18, fontSize: 18 }}
+                              >
+                                {isLeading ? "🏆 You Are Leading!" : squadFull ? "🚫 Squad Full (Max 11)" : cantAfford ? "⚠️ Insufficient Tokens" : `🏏 Raise Bid: ${nextPrice} 🪙`}
+                              </button>
+                              <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 6 }}>
+                                Roster Status: {myTeamObj.players ? myTeamObj.players.length : 0}/11 players • Budget: {myTeamObj.tokens} 🪙
+                              </div>
+                            </div>
+                          );
+                        })() : (
+                          <div style={{ padding: 12, color: "var(--text-secondary)", fontSize: 13, border: "1px dashed rgba(255,255,255,0.1)", borderRadius: 10 }}>
+                            📢 Captain logs in with their team PIN to place live bids.
+                          </div>
+                        )}
+
+                        {/* Auctioneer Direct Decision buttons */}
+                        {isAuctioneer && (
+                          <div style={{ display: "flex", gap: 10, justifyContent: "center", margin: "14px 0 0" }}>
+                            <button onClick={manualFinalize} disabled={state.currentBidderId === null} className="btn-gold" style={{ background: "linear-gradient(135deg, #10b981, #059669)", color: "white", padding: "10px 20px" }}>
+                              🤝 Sell Player
+                            </button>
+                            <button onClick={manualFinalize} disabled={state.currentBidderId !== null} className="btn-outline" style={{ borderColor: "var(--danger)", color: "var(--danger)", padding: "10px 20px" }}>
+                              ❌ Mark Unsold
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Teams status grid */}
+                  <div>
+                    <h4 className="font-title" style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 8, letterSpacing: 1 }}>TEAM SQUAD ROOMS</h4>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+                      {state.teams.map(t => {
+                        const isLeading = state.currentBidderId === t.id;
+                        return (
+                          <div key={t.id} className={isLeading ? "leading-glow" : ""} style={{ 
+                            padding: 14, 
+                            borderRadius: 12, 
+                            background: isLeading ? "rgba(229, 184, 66, 0.08)" : "rgba(255,255,255,0.02)", 
+                            border: isLeading ? "2px solid var(--gold)" : "1px solid rgba(255,255,255,0.05)",
+                            position: "relative"
+                          }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+                              <span style={{ fontWeight: "bold" }}>{t.symbol} {t.name}</span>
+                              {isLeading && (
+                                <span style={{ background: "var(--gold)", color: "black", fontSize: 8, padding: "2px 6px", borderRadius: 10, fontWeight: "bold" }}>
+                                  LEADING
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 8 }}>
+                              Tokens: <span style={{ color: "white", fontWeight: "600" }}>{t.tokens} 🪙</span>
+                            </div>
+                            
+                            {/* Roster visual count */}
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
+                              {Array.from({ length: 11 }).map((_, idx) => {
+                                const bought = t.players && t.players[idx];
+                                return (
+                                  <span key={idx} title={bought ? bought.name : "empty"} style={{ 
+                                    width: 8, 
+                                    height: 8, 
+                                    borderRadius: "50%", 
+                                    background: bought ? "var(--gold)" : "rgba(255,255,255,0.15)",
+                                    border: bought ? "none" : "1px solid rgba(255,255,255,0.05)"
+                                  }}></span>
+                                );
+                              })}
+                              <span style={{ fontSize: 10, color: "var(--text-secondary)", marginLeft: 6 }}>
+                                ({t.players ? t.players.length : 0}/11)
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Sold history log */}
+                  {state.soldHistory && state.soldHistory.length > 0 && (
+                    <div style={{ marginTop: 10 }}>
+                      <h4 className="font-title" style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 8, letterSpacing: 1 }}>RECENT ACTIVITY LOG</h4>
+                      <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 6 }}>
+                        {clone(state.soldHistory).reverse().slice(0, 8).map((h, i) => (
+                          <div key={i} className="glass-card" style={{ padding: "8px 14px", flexShrink: 0, fontSize: 12, display: "flex", alignItems: "center", gap: 8, background: "rgba(0,0,0,0.3)" }}>
+                            {h.player.photo ? (
+                              <img src={h.player.photo} alt="" style={{ width: 22, height: 22, borderRadius: "50%" }} />
+                            ) : (
+                              <span>🏏</span>
+                            )}
+                            <div>
+                              <div style={{ fontWeight: "bold" }}>{h.player.name}</div>
+                              <div style={{ color: h.team ? "var(--success)" : "var(--danger)", fontSize: 10 }}>
+                                {h.team ? `Sold → ${h.team.symbol} at ${h.price} 🪙` : "Unsold"}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+              );
+            })()}
+
+          </div>
+        )}
+
+        {/* TAB 3: CAPTAINS & SQUADS VIEW */}
+        {activeTab === "squads" && role !== "auctioneer_login" && (
+          <div className="animate-slide">
+            <h2 className="font-title" style={{ fontSize: 24, color: "var(--gold-light)", marginBottom: 6 }}>👥 Team Squad Roster Room</h2>
+            <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 20 }}>Explore players, spending charts, and rosters for all 5 franchise teams.</p>
+            
+            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              {state.teams.map(t => {
+                const totalSpent = state.budget - t.tokens;
+                const pCount = t.players ? t.players.length : 0;
+                const avgPrice = pCount > 0 ? Math.round(totalSpent / pCount) : 0;
+
+                return (
+                  <div key={t.id} className="glass-card" style={{ padding: 22 }}>
+                    
+                    {/* Team Header */}
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, borderBottom: "1px solid rgba(255,255,255,0.06)", paddingBottom: 12, marginBottom: 12 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ fontSize: 32 }}>{t.symbol}</span>
+                        <div>
+                          <h3 className="font-title" style={{ fontSize: 19 }}>{t.name}</h3>
+                          <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>Franchise Captain: <span style={{ color: "white", fontWeight: "600" }}>{t.captain}</span></div>
+                        </div>
+                      </div>
+                      
+                      {/* Budget and player counts */}
+                      <div style={{ display: "flex", gap: 16 }}>
+                        <div style={{ textAlign: "right" }}>
+                          <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>REMAINING BUDGET</div>
+                          <div style={{ fontWeight: 700, color: "var(--gold-light)" }}>{t.tokens} / {state.budget} 🪙</div>
+                        </div>
+                        <div style={{ textAlign: "right" }}>
+                          <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>ROSTER STATUS</div>
+                          <div style={{ fontWeight: 700, color: "white" }}>{pCount} / 11 Players</div>
+                        </div>
+                        <div style={{ textAlign: "right" }}>
+                          <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>AVG PLAYER VALUE</div>
+                          <div style={{ fontWeight: 700, color: "var(--blue)" }}>{avgPrice} 🪙</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Players Roster Grid */}
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
+                      {!t.players || t.players.length === 0 ? (
+                        <div style={{ color: "var(--text-secondary)", fontSize: 13, gridColumn: "1/-1", textAlign: "center", padding: 20, border: "1px dashed rgba(255,255,255,0.05)", borderRadius: 10 }}>
+                          Roster empty. No players purchased in the auction yet.
+                        </div>
+                      ) : (
+                        t.players.map((p, i) => (
+                          <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: 8, background: "rgba(0,0,0,0.2)", borderRadius: 10, border: "1px solid rgba(255,255,255,0.05)" }}>
+                            {p.photo ? (
+                              <img src={p.photo} alt={p.name} style={{ width: 38, height: 38, borderRadius: "50%", objectFit: "cover", border: "1.5px solid var(--gold)" }} />
+                            ) : (
+                              <div style={{ width: 38, height: 38, borderRadius: "50%", background: "rgba(255,255,255,0.03)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>🏏</div>
+                            )}
+                            <div style={{ flex: 1 }}>
+                              <div style={{ fontSize: 13, fontWeight: "bold" }}>{p.name}</div>
+                              <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>{p.role}</div>
+                            </div>
+                            <div style={{ fontFamily: "Outfit", fontWeight: 700, color: "var(--gold-light)", fontSize: 13 }}>
+                              {p.price} 🪙
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                  </div>
+                );
+              })}
+            </div>
+
+          </div>
+        )}
+
+        {/* TAB 4: PLAYER REGISTRATION PAGE */}
+        {activeTab === "register" && role !== "auctioneer_login" && (
+          <div className="animate-slide" style={{ maxWidth: 480, margin: "20px auto" }}>
+            <div className="glass-card">
+              <div style={{ textAlign: "center", marginBottom: 20 }}>
+                <div style={{ fontSize: 40, marginBottom: 8 }}>📝</div>
+                <h2 className="font-title" style={{ fontSize: 24, color: "var(--gold-light)" }}>Player Registration Form</h2>
+                <p style={{ color: "var(--text-secondary)", fontSize: 13 }}>Enter your cricket profile. It will be reviewed by the auctioneer.</p>
+              </div>
+
+              {regSubmitted ? (
+                <div style={{ textAlign: "center", padding: "20px 0" }}>
+                  {(() => {
+                    const me = state.pendingPlayers?.find(p => p.id === regPlayerId);
+                    const status = me?.status || "pending";
+                    return (
+                      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+                        <div style={{ fontSize: 50 }}>
+                          {status === "approved" ? "✅" : status === "rejected" ? "❌" : "⏳"}
+                        </div>
+                        <h3 className="font-title" style={{ fontSize: 20 }}>
+                          {status === "approved" ? "Profile Approved!" : status === "rejected" ? "Application Rejected" : "Pending Organizer Review..."}
+                        </h3>
+                        <p style={{ color: "var(--text-secondary)", fontSize: 13, maxWidth: 300 }}>
+                          {status === "approved" ? "You have been successfully added to the Player Pool!" : status === "rejected" ? "Organizer declined your request. Contact the league administrator." : "We're reviewing your credentials. This page will auto-update in real-time."}
+                        </p>
+                        
+                        {regPhoto && (
+                          <img src={regPhoto} alt="" style={{ width: 100, height: 100, borderRadius: "50%", objectFit: "cover", border: "3px solid var(--gold)", marginTop: 10 }} />
+                        )}
+                        <span style={{ fontWeight: "bold", fontSize: 16 }}>{regName}</span>
+
+                        <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+                          <button onClick={() => { setRegSubmitted(false); setRegName(""); setRegPhoto(null); }} className="btn-outline" style={{ padding: "8px 16px" }}>
+                            Register Another
+                          </button>
+                          {status === "approved" && (
+                            <button onClick={() => { setRole("viewer"); localStorage.setItem("epl_role", JSON.stringify("viewer")); setActiveTab("auction"); }} className="btn-gold" style={{ padding: "8px 16px" }}>
+                              Go to Auction
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                  
+                  {/* Photo Upload and preview container */}
+                  <div style={{ textAlign: "center", marginBottom: 10 }}>
+                    {regPhoto ? (
+                      <img src={regPhoto} alt="" style={{ width: 90, height: 90, borderRadius: "50%", objectFit: "cover", border: "2.5px solid var(--gold)" }} />
+                    ) : (
+                      <div style={{ width: 90, height: 90, borderRadius: "50%", background: "rgba(255,255,255,0.03)", border: "2px dashed var(--border-color)", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: 28, color: "var(--text-secondary)" }}>
+                        📷
+                      </div>
+                    )}
+                    <div style={{ marginTop: 8 }}>
+                      <label className="btn-outline" style={{ padding: "5px 12px", fontSize: 12, cursor: "pointer", display: "inline-block" }}>
+                        {regPhoto ? "Change Photo" : "Upload Picture"}
+                        <input type="file" accept="image/*" onChange={handlePhoto} style={{display:"none"}} />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>FULL NAME *</label>
+                    <input type="text" placeholder="e.g. Yash Patel" value={regName} onChange={e => setRegName(e.target.value)} className="input-field" />
+                  </div>
+
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>AGE *</label>
+                    <input type="number" placeholder="e.g. 23" value={regAge} onChange={e => setRegAge(e.target.value)} className="input-field" />
+                  </div>
+
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>PLAYING SPECIALIZATION</label>
+                    <select value={regRole} onChange={e => setRegRole(e.target.value)} className="input-field">
+                      {["Batsman", "Bowler", "All-rounder", "Wicket Keeper"].map(r => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>BATTING HAND</label>
+                    <select value={regBat} onChange={e => setRegBat(e.target.value)} className="input-field">
+                      {["Right Hand", "Left Hand"].map(h => (
+                        <option key={h} value={h}>{h}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>BOWLING STYLE</label>
+                    <select value={regBowl} onChange={e => setRegBowl(e.target.value)} className="input-field">
+                      {["Right Arm Fast", "Right Arm Medium", "Right Arm Off-spin", "Left Arm Fast", "Left Arm Medium", "Left Arm Spin", "N/A"].map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button onClick={submitRegistration} disabled={!regName.trim() || !regAge} className="btn-gold" style={{ padding: 14, width: "100%", marginTop: 8 }}>
+                    Submit Registration
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: ORGANIZER / ADMIN CONTROLS */}
+        {activeTab === "admin" && role === "auctioneer" && (
+          <div className="animate-slide" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.06)", paddingBottom: 10 }}>
+              <div>
+                <h2 className="font-title" style={{ fontSize: 24, color: "var(--gold-light)" }}>⚙️ Organizer Control Panel</h2>
+                <p style={{ color: "var(--text-secondary)", fontSize: 12 }}>Secured master dashboard. Syncs settings dynamically to all live participants.</p>
+              </div>
+              <button onClick={handleLogout} className="btn-outline" style={{ padding: "6px 14px", fontSize: 12 }}>
+                Exit Admin Panel
+              </button>
+            </div>
+
+            <div className="responsive-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))" }}>
+              
+              {/* SECTION A: AUCTION CONTROLS */}
+              <div className="glass-card">
+                <h3 className="font-title" style={{ color: "var(--gold-light)", fontSize: 17, marginBottom: 12 }}>💰 Auction Configuration & Rules</h3>
+                
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>Franchise Initial Budget (Tokens)</label>
+                    <input type="number" value={localBudget} disabled={state.budgetLocked} onChange={e => setLocalBudget(Number(e.target.value))} className="input-field" />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>Standard Bid Increment</label>
+                    <input type="number" value={localIncrement} disabled={state.budgetLocked} onChange={e => setLocalIncrement(Number(e.target.value))} className="input-field" />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>Player Base Price</label>
+                    <input type="number" value={localBasePrice} disabled={state.budgetLocked} onChange={e => setLocalBasePrice(Number(e.target.value))} className="input-field" />
+                  </div>
+
+                  {!state.budgetLocked ? (
+                    <button onClick={lockBudgets} className="btn-gold" style={{ padding: 12, marginTop: 4 }}>
+                      🔒 Lock Budgets & Game Rules
+                    </button>
+                  ) : (
+                    <div style={{ color: "var(--success)", fontSize: 12, fontWeight: "bold", padding: 8, background: "rgba(16, 185, 129, 0.05)", borderRadius: 6, textAlign: "center" }}>
+                      ✓ Roster values locked: {state.budget} tokens • Increment: +{state.increment} • Base: {state.basePrice}
+                    </div>
+                  )}
+
+                  <div style={{ borderTop: "1px dashed rgba(255,255,255,0.08)", padding: "10px 0 0" }}>
+                    <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 8 }}>FRANCHISE INFRASTRUCTURE & TEAMS</label>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      {localTeams.map(t => (
+                        <div key={t.id} style={{ display: "flex", gap: 6 }}>
+                          <input type="text" value={t.symbol} onChange={e => setLocalTeams(prev => prev.map(x => x.id === t.id ? { ...x, symbol: e.target.value } : x))} className="input-field" style={{ width: 44, textAlign: "center" }} />
+                          <input type="text" value={t.name} onChange={e => setLocalTeams(prev => prev.map(x => x.id === t.id ? { ...x, name: e.target.value } : x))} className="input-field" style={{ flex: 2 }} />
+                          <input type="text" value={t.captain} onChange={e => setLocalTeams(prev => prev.map(x => x.id === t.id ? { ...x, captain: e.target.value } : x))} className="input-field" style={{ flex: 1.5 }} />
+                          <input type="text" value={t.pin} onChange={e => setLocalTeams(prev => prev.map(x => x.id === t.id ? { ...x, pin: e.target.value } : x))} className="input-field" style={{ width: 54 }} />
+                        </div>
+                      ))}
+                    </div>
+                    <button onClick={saveTeams} className="btn-outline" style={{ padding: "8px 14px", width: "100%", marginTop: 8 }}>
+                      💾 Save Team Codes & PINs
+                    </button>
+                  </div>
+
+                  <div style={{ borderTop: "1px dashed rgba(255,255,255,0.08)", padding: "12px 0 0", display: "flex", flexDirection: "column", gap: 8 }}>
+                    <button onClick={startAuction} disabled={!state.budgetLocked || !state.playerPool || state.playerPool.length === 0} className="btn-gold" style={{ padding: 14 }}>
+                      🔨 Start Live Auction (Round 1)
+                    </button>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                      <button onClick={resetAuctionProgress} className="btn-outline" style={{ borderColor: "rgba(255, 77, 77, 0.4)", color: "#ff8080", padding: 8, fontSize: 11 }}>
+                        🔄 Reset Auction
+                      </button>
+                      <button onClick={resetFullDatabase} className="btn-outline" style={{ background: "rgba(255, 77, 77, 0.05)", borderColor: "var(--danger)", color: "white", padding: 8, fontSize: 11 }}>
+                        ⚠️ Factory Wipe
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              {/* SECTION B: REGISTRATION APPROVAL & BULK PLAYER IMPORT */}
+              <div className="glass-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                
+                {/* Registration Approvals */}
+                <div>
+                  <h3 className="font-title" style={{ color: "var(--gold-light)", fontSize: 17, marginBottom: 8 }}>
+                    ⏳ Registrations Queue ({(state.pendingPlayers || []).filter(p => p.status === "pending").length})
+                  </h3>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 180, overflowY: "auto" }}>
+                    {!(state.pendingPlayers || []).some(p => p.status === "pending") ? (
+                      <div style={{ color: "var(--text-secondary)", fontSize: 11, padding: 10, textAlign: "center" }}>No pending registrations.</div>
+                    ) : (
+                      state.pendingPlayers.filter(p => p.status === "pending").map(p => (
+                        <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: 8, background: "rgba(0,0,0,0.15)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.05)" }}>
+                          {p.photo ? (
+                            <img src={p.photo} alt="" style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover" }} />
+                          ) : (
+                            <div style={{ width: 36, height: 36, borderRadius: "50%", background: "rgba(255,255,255,0.03)", display: "flex", alignItems: "center", justifyContent: "center" }}>🏏</div>
+                          )}
+                          <div style={{ flex: 1, fontSize: 12 }}>
+                            <div style={{ fontWeight: "bold" }}>{p.name} <span style={{ fontSize: 10, color: "var(--text-secondary)" }}>(Age {p.age})</span></div>
+                            <div style={{ fontSize: 10, color: "var(--text-secondary)" }}>{p.role} • {p.bat} • {p.bowl}</div>
+                          </div>
+                          <div style={{ display: "flex", gap: 4 }}>
+                            <button onClick={() => approvePlayer(p.id)} className="btn-gold" style={{ padding: "6px 8px", fontSize: 11, background: "var(--success)" }}>✅</button>
+                            <button onClick={() => rejectPlayer(p.id)} className="btn-outline" style={{ padding: "6px 8px", fontSize: 11, borderColor: "var(--danger)", color: "var(--danger)" }}>❌</button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Bulk Import */}
+                <div style={{ borderTop: "1px dashed rgba(255,255,255,0.08)", paddingTop: 12 }}>
+                  <h3 className="font-title" style={{ color: "var(--gold-light)", fontSize: 17, marginBottom: 4 }}>📢 Bulk Import Player Pool</h3>
+                  <p style={{ color: "var(--text-secondary)", fontSize: 11, marginBottom: 8 }}>Paste player names separated by commas or lines.</p>
+                  <textarea 
+                    placeholder="e.g. Yash Patel, Pratik Shah, Krish Dave" 
+                    value={bulkInput} 
+                    onChange={e => setBulkInput(e.target.value)} 
+                    className="input-field" 
+                    rows="3" 
+                    style={{ resize: "none", fontSize: 12, marginBottom: 8 }}
+                  />
+                  <button onClick={bulkImportPlayers} className="btn-blue" style={{ width: "100%", padding: 10, fontSize: 12 }}>
+                    📥 Bulk Import Players
+                  </button>
+                </div>
+
+                {/* Manual Add */}
+                <div style={{ borderTop: "1px dashed rgba(255,255,255,0.08)", paddingTop: 12 }}>
+                  <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>MANUALLY ADD SINGLE PLAYER</label>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <input type="text" placeholder="Player Name" value={manualName} onChange={e => setManualName(e.target.value)} onKeyDown={e => e.key === "Enter" && addManualPlayer()} className="input-field" style={{ fontSize: 12 }} />
+                    <button onClick={addManualPlayer} className="btn-gold" style={{ padding: "8px 14px", fontSize: 12 }}>+ Add</button>
+                  </div>
+                </div>
+
+                {/* Pool Roster */}
+                <div style={{ borderTop: "1px dashed rgba(255,255,255,0.08)", paddingTop: 12 }}>
+                  <label style={{ display: "block", fontSize: 11, color: "var(--text-secondary)", marginBottom: 6 }}>ACTIVE PLAYER POOL ({state.playerPool ? state.playerPool.length : 0})</label>
+                  <div style={{ maxHeight: 150, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
+                    {!(state.playerPool) || state.playerPool.length === 0 ? (
+                      <div style={{ color: "var(--text-secondary)", fontSize: 11, textAlign: "center", padding: 10 }}>No players in pool yet.</div>
+                    ) : (
+                      state.playerPool.map((p, idx) => (
+                        <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(255,255,255,0.02)", padding: "4px 8px", borderRadius: 6, fontSize: 11 }}>
+                          <span>{idx + 1}. {p.name} <span style={{ color: "var(--text-secondary)" }}>({p.role})</span></span>
+                          <button onClick={() => removePoolPlayer(p.id)} style={{ background: "none", border: "none", color: "var(--danger)", cursor: "pointer", fontSize: 12 }}>✕</button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+            {/* SECTION C: MATCH SCHEDULE & SCORES EDITOR */}
+            <div className="glass-card">
+              <h3 className="font-title" style={{ color: "var(--gold-light)", fontSize: 17, marginBottom: 12 }}>🏟️ Tournament Matches & Results Coordinator</h3>
+              
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
+                {(state.matches || []).map(m => {
+                  const t1 = state.teams.find(t => t.id === m.team1Id);
+                  const t2 = state.teams.find(t => t.id === m.team2Id);
+                  const isEditing = editingMatchId === m.id;
+
+                  return (
+                    <div key={m.id} style={{ 
+                      padding: 14, 
+                      borderRadius: 12, 
+                      background: "rgba(0,0,0,0.25)", 
+                      border: isEditing ? "1.5px solid var(--gold)" : "1px solid rgba(255,255,255,0.05)"
+                    }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-secondary)", marginBottom: 8 }}>
+                        <span>Match {m.id} • {m.date} ({m.time})</span>
+                        <span style={{ fontWeight: "bold" }}>
+                          {m.status === "live" ? "🔴 LIVE" : m.status === "completed" ? "✓ FINISHED" : "SCHEDULED"}
+                        </span>
+                      </div>
+
+                      {isEditing ? (
+                        /* Editing Form */
+                        <div style={{ display: "flex", flexDirection: "column", gap: 10, margin: "10px 0" }}>
+                          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            <span style={{ fontSize: 11, color: "var(--gold)" }}>{t1?.name} score</span>
+                            <div style={{ display: "flex", gap: 4 }}>
+                              <input type="number" placeholder="Runs" value={matchScore1.runs} onChange={e => setMatchScore1({ ...matchScore1, runs: e.target.value })} className="input-field" style={{ padding: 6, fontSize: 12 }} />
+                              <input type="number" placeholder="Wkts" value={matchScore1.wickets} onChange={e => setMatchScore1({ ...matchScore1, wickets: e.target.value })} className="input-field" style={{ padding: 6, fontSize: 12 }} />
+                              <input type="number" step="0.1" placeholder="Overs" value={matchScore1.overs} onChange={e => setMatchScore1({ ...matchScore1, overs: e.target.value })} className="input-field" style={{ padding: 6, fontSize: 12 }} />
+                            </div>
+                          </div>
+                          
+                          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                            <span style={{ fontSize: 11, color: "var(--gold)" }}>{t2?.name} score</span>
+                            <div style={{ display: "flex", gap: 4 }}>
+                              <input type="number" placeholder="Runs" value={matchScore2.runs} onChange={e => setMatchScore2({ ...matchScore2, runs: e.target.value })} className="input-field" style={{ padding: 6, fontSize: 12 }} />
+                              <input type="number" placeholder="Wkts" value={matchScore2.wickets} onChange={e => setMatchScore2({ ...matchScore2, wickets: e.target.value })} className="input-field" style={{ padding: 6, fontSize: 12 }} />
+                              <input type="number" step="0.1" placeholder="Overs" value={matchScore2.overs} onChange={e => setMatchScore2({ ...matchScore2, overs: e.target.value })} className="input-field" style={{ padding: 6, fontSize: 12 }} />
+                            </div>
+                          </div>
+
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                            <select value={matchStatus} onChange={e => setMatchStatus(e.target.value)} className="input-field" style={{ padding: 6, fontSize: 12, flex: 1 }}>
+                              <option value="scheduled">Scheduled</option>
+                              <option value="live">Live</option>
+                              <option value="completed">Completed</option>
+                            </select>
+                            <div style={{ display: "flex", gap: 4 }}>
+                              <button onClick={saveMatchScore} className="btn-gold" style={{ padding: "6px 12px", fontSize: 12 }}>Save</button>
+                              <button onClick={() => setEditingMatchId(null)} className="btn-outline" style={{ padding: "6px 12px", fontSize: 12 }}>Cancel</button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        /* Standard Display */
+                        <div>
+                          <div style={{ display: "flex", flexDirection: "column", gap: 6, margin: "8px 0" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between" }}>
+                              <span>{t1?.symbol} {t1?.name}</span>
+                              {m.status !== "scheduled" && <span style={{ fontWeight: "bold" }}>{m.runs1}/{m.wickets1} ({m.overs1} ov)</span>}
+                            </div>
+                            <div style={{ display: "flex", justifyContent: "space-between" }}>
+                              <span>{t2?.symbol} {t2?.name}</span>
+                              {m.status !== "scheduled" && <span style={{ fontWeight: "bold" }}>{m.runs2}/{m.wickets2} ({m.overs2} ov)</span>}
+                            </div>
+                          </div>
+                          
+                          {m.resultText && (
+                            <div style={{ fontSize: 11, color: "var(--gold-light)", fontWeight: "600", marginBottom: 6 }}>🏆 {m.resultText}</div>
+                          )}
+
+                          <button onClick={() => openMatchEditor(m)} className="btn-outline" style={{ width: "100%", padding: 6, fontSize: 11 }}>
+                            ✏️ Edit Match Status & Scorecard
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
