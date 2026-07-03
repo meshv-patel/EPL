@@ -934,7 +934,7 @@ function App() {
       const np = poolNow[nextIdx];
       st.currentPrice = np.basePrice;
       st.currentBidderId = null;
-      st.deadlineTs = Date.now() + 30000;
+      st.deadlineTs = Date.now() + 300000;
       st.timerPaused = false;
       st.timerLeftMs = null;
     } else {
@@ -1121,7 +1121,7 @@ function App() {
     const p = st.playerPool[0];
     st.currentPrice = p.basePrice;
     st.currentBidderId = null;
-    st.deadlineTs = Date.now() + 30000;
+    st.deadlineTs = Date.now() + 300000;
     st.timerPaused = false;
     st.timerLeftMs = null;
     st.lastEventId = (st.lastEventId || 0) + 1;
@@ -1143,7 +1143,7 @@ function App() {
     mutate(st => {
       if (st.stage !== "auction" || !st.timerPaused) return null;
       st.timerPaused = false;
-      st.deadlineTs = Date.now() + (st.timerLeftMs || 30000);
+      st.deadlineTs = Date.now() + (st.timerLeftMs || 300000);
       st.timerLeftMs = null;
       return st;
     });
@@ -1178,7 +1178,7 @@ function App() {
       
       // Snipe Protection: Restores timer to 10s if bidding in the last 10s
       if (st.timerPaused) {
-        st.timerLeftMs = Math.max(st.timerLeftMs || 30000, 10000);
+        st.timerLeftMs = Math.max(st.timerLeftMs || 300000, 10000);
       } else {
         const timeRemaining = st.deadlineTs - Date.now();
         if (timeRemaining < 10000) {
@@ -1208,7 +1208,7 @@ function App() {
       const p = st.round2Pool[0];
       st.currentPrice = p.basePrice;
       st.currentBidderId = null;
-      st.deadlineTs = Date.now() + 30000;
+      st.deadlineTs = Date.now() + 300000;
       st.timerPaused = false;
       st.timerLeftMs = null;
       st.lastEventId = (st.lastEventId || 0) + 1;
@@ -1697,7 +1697,7 @@ function App() {
               const myTeam = myTeamId ? state.teams.find(t => t.id === myTeamId) : null;
               
               const nextPrice = state.currentBidderId === null ? state.currentPrice : state.currentPrice + Number(state.increment);
-              const maxTime = 30;
+              const maxTime = 300;
               const strokeDashoffset = 251.32 - (251.32 * displaySecs) / maxTime;
 
               return (
